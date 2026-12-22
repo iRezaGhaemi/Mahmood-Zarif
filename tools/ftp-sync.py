@@ -162,7 +162,7 @@ def with_retry(fn, attempts: int = 3, label: str = ""):
             ftp = conn.require()
             ftp.cwd(conn.root)
             return fn(ftp)
-        except (ftplib.all_errors, OSError) as e:
+        except ftplib.all_errors as e:  # (Error, OSError, EOFError)
             last = e
             print(f"  ! {label} attempt {i + 1}/{attempts} failed: {e}", flush=True)
             time.sleep(3 * (i + 1))
