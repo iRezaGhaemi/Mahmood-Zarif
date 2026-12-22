@@ -62,6 +62,109 @@ if (contactForm) {
   });
 }
 
+// ---------- شمارنده‌های متحرک (ارقام فارسی) ----------
+const faDigits = (n) => String(n).replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[d]);
+
+const counters = document.querySelectorAll(".counter");
+if ("IntersectionObserver" in window && counters.length) {
+  const counterIO = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        const el = entry.target;
+        counterIO.unobserve(el);
+        const target = parseInt(el.dataset.target, 10) || 0;
+        const duration = 1600;
+        const start = performance.now();
+        const tick = (now) => {
+          const p = Math.min((now - start) / duration, 1);
+          const eased = 1 - Math.pow(1 - p, 3);
+          el.textContent = faDigits(Math.round(target * eased));
+          if (p < 1) requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      });
+    },
+    { threshold: 0.4 }
+  );
+  counters.forEach((el) => counterIO.observe(el));
+} else {
+  counters.forEach((el) => {
+    el.textContent = faDigits(el.dataset.target || "0");
+  });
+}
+
+// ---------- مودال ویدیو ----------
+const videoModal = document.getElementById("videoModal");
+const videoModalBody = document.getElementById("videoModalBody");
+
+const SPOT_PANEL_HTML = `
+  <div class="spot-panel">
+    <span class="spot-icon"><i class="fa-solid fa-play"></i></span>
+    <h3>پخش ویدیوها با اسپات پلیر</h3>
+    <p>
+      ویدیوهای این دوره در نرم‌افزار امن <strong>اسپات پلیر (SpotPlayer)</strong> پخش می‌شوند.
+      پس از ثبت‌نام، کد لایسنس اختصاصی برای شما ارسال خواهد شد.
+    </p>
+    <div class="spot-actions">
+      <a class="btn btn-gold" href="https://app.spotplayer.ir/player" target="_blank" rel="noopener">
+        <i class="fa-solid fa-download"></i> دریافت اسپات پلیر
+      </a>
+      <button type="button" class="btn btn-ghost" data-close>
+        <i class="fa-solid fa-xmark"></i> بستن
+      </button>
+    </div>
+    <span class="spot-hint">ویندوز • مک • اندروید — پخش با کد لایسنس</span>
+  </div>
+`;
+
+const toEmbed = (url) => {
+  // تبدیل لینک یوتیوب به لینک امبد
+  const yt = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([\w-]{6,})/);
+  if (yt) return `https://www.youtube.com/embed/${yt[1]}?autoplay=1`;
+  return url;
+};
+
+const openVideoModal = (trigger) => {
+  if (!videoModal || !videoModalBody) return;
+  const videoUrl = (trigger.dataset.video || "").trim();
+  const isSpot = trigger.dataset.spot === "1";
+
+  if (videoUrl) {
+    videoModalBody.innerHTML = `<iframe src="${toEmbed(videoUrl)}" title="${trigger.dataset.title || "ویدیو"}"
+      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+      allowfullscreen></iframe>`;
+  } else if (isSpot) {
+    videoModalBody.innerHTML = SPOT_PANEL_HTML;
+  } else {
+    videoModalBody.innerHTML = SPOT_PANEL_HTML;
+  }
+
+  videoModal.hidden = false;
+  document.body.style.overflow = "hidden";
+};
+
+const closeVideoModal = () => {
+  if (!videoModal) return;
+  videoModal.hidden = true;
+  videoModalBody.innerHTML = "";
+  document.body.style.overflow = "";
+};
+
+document.querySelectorAll(".video-trigger").forEach((btn) => {
+  btn.addEventListener("click", () => openVideoModal(btn));
+});
+
+if (videoModal) {
+  videoModal.addEventListener("click", (e) => {
+    if (e.target.closest("[data-close]")) closeVideoModal();
+  });
+}
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") closeVideoModal();
+});
+
 // ---------- FAQ: بستن بقیهٔ آیتم‌ها هنگام باز کردن یکی ----------
 const faqItems = document.querySelectorAll(".faq-item");
 faqItems.forEach((item) => {

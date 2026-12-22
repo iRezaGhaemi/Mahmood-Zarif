@@ -150,7 +150,7 @@
       <div class="container">
         <ul class="stats">
           <li class="reveal">
-            <span class="stat-value">۱۲+</span>
+            <span class="stat-value"><span class="counter" data-target="12">۰</span>+</span>
             <span class="stat-label">سال فعالیت در فارکس</span>
           </li>
           <li class="reveal">
@@ -158,8 +158,8 @@
             <span class="stat-label">تخصص ویژه در طلا</span>
           </li>
           <li class="reveal">
-            <span class="stat-value"><i class="fa-solid fa-infinity"></i></span>
-            <span class="stat-label">پشتیبانی مستمر دانشجویان</span>
+            <span class="stat-value"><span class="counter" data-target="1000">۰</span>+</span>
+            <span class="stat-label">دانش‌آموخته تاکنون</span>
           </li>
           <li class="reveal">
             <span class="stat-value"><i class="fa-solid fa-gem"></i></span>
@@ -279,6 +279,14 @@
         <div class="courses-grid">
           <!-- دوره ۱ -->
           <article class="course reveal">
+            <div class="course-banner">
+              <img src="assets/img/course-basics.jpg" alt="بنر دورهٔ ورود به فارکس" loading="lazy">
+              <button type="button" class="play-btn video-trigger" data-video="" data-spot="1"
+                      data-title="تیزر دورهٔ ورود به فارکس" aria-label="پخش تیزر دوره">
+                <i class="fa-solid fa-play"></i>
+              </button>
+              <span class="banner-badge"><i class="fa-solid fa-desktop"></i> پخش با اسپات پلیر</span>
+            </div>
             <div class="course-head">
               <span class="course-icon"><i class="fa-solid fa-seedling"></i></span>
               <span class="course-level">مبتدی</span>
@@ -305,6 +313,14 @@
           <!-- دوره ۲ — ویژه -->
           <article class="course course-featured reveal">
             <span class="course-ribbon"><i class="fa-solid fa-crown"></i> پرفروش‌ترین</span>
+            <div class="course-banner">
+              <img src="assets/img/course-gold.jpg" alt="بنر دورهٔ مسیر طلا XAU/USD" loading="lazy">
+              <button type="button" class="play-btn video-trigger" data-video="" data-spot="1"
+                      data-title="تیزر دورهٔ مسیر طلا" aria-label="پخش تیزر دوره">
+                <i class="fa-solid fa-play"></i>
+              </button>
+              <span class="banner-badge"><i class="fa-solid fa-desktop"></i> پخش با اسپات پلیر</span>
+            </div>
             <div class="course-head">
               <span class="course-icon"><i class="fa-solid fa-coins"></i></span>
               <span class="course-level">پیشرفته</span>
@@ -331,6 +347,14 @@
 
           <!-- دوره ۳ -->
           <article class="course reveal">
+            <div class="course-banner">
+              <img src="assets/img/course-mentor.jpg" alt="بنر منتورشیپ خصوصی" loading="lazy">
+              <button type="button" class="play-btn video-trigger" data-video="" data-spot="1"
+                      data-title="معرفی منتورشیپ خصوصی" aria-label="پخش ویدیو معرفی">
+                <i class="fa-solid fa-play"></i>
+              </button>
+              <span class="banner-badge"><i class="fa-solid fa-desktop"></i> پخش با اسپات پلیر</span>
+            </div>
             <div class="course-head">
               <span class="course-icon"><i class="fa-solid fa-user-tie"></i></span>
               <span class="course-level">خصوصی</span>
@@ -371,6 +395,69 @@
           اول یاد بگیر سرمایه‌ات را نگه داری، بعد یاد بگیر چطور رشدش بدهی.
         </blockquote>
         <cite>— محمود ظریف</cite>
+      </div>
+    </section>
+
+    <!-- ================= رضایت دانشجویان ================= -->
+    <section class="section section-alt" id="testimonials">
+      <div class="container">
+        <header class="section-head reveal">
+          <p class="eyebrow centered"><span class="eyebrow-line"></span> رضایت دانشجویان <span class="eyebrow-line"></span></p>
+          <h2 class="section-title">بیش از <em>۱۰۰۰ دانش‌آموخته</em> تا امروز</h2>
+          <p class="section-lead">
+            صدای کسانی که مسیر را با هم طی کرده‌ایم؛ نظرات واقعی دانشجویان دوره‌های
+            فارکس و طلا را از زبان خودشان بشنوید.
+          </p>
+        </header>
+
+        <div class="videos-grid">
+          <article class="video-card reveal">
+            <button type="button" class="video-thumb video-trigger" data-video="" data-title="رضایت سارا از دورهٔ مسیر طلا">
+              <img src="assets/img/student-1.jpg" alt="ویدیو رضایت دانشجوی دورهٔ طلا" loading="lazy">
+              <span class="play-btn play-btn-sm"><i class="fa-solid fa-play"></i></span>
+              <span class="video-duration"><i class="fa-solid fa-clock"></i> ۲:۳۵</span>
+            </button>
+            <div class="video-meta">
+              <strong>سارا ا.</strong>
+              <small><i class="fa-solid fa-medal"></i> دانش‌آموختهٔ دورهٔ مسیر طلا</small>
+            </div>
+          </article>
+
+          <article class="video-card reveal">
+            <button type="button" class="video-thumb video-trigger" data-video="" data-title="رضایت امیر از دورهٔ ورود به فارکس">
+              <img src="assets/img/student-2.jpg" alt="ویدیو رضایت دانشجوی دورهٔ فارکس" loading="lazy">
+              <span class="play-btn play-btn-sm"><i class="fa-solid fa-play"></i></span>
+              <span class="video-duration"><i class="fa-solid fa-clock"></i> ۳:۱۰</span>
+            </button>
+            <div class="video-meta">
+              <strong>امیر ح.</strong>
+              <small><i class="fa-solid fa-medal"></i> دانش‌آموختهٔ دورهٔ ورود به فارکس</small>
+            </div>
+          </article>
+
+          <article class="video-card reveal">
+            <button type="button" class="video-thumb video-trigger" data-video="" data-title="رضایت پویا از منتورشیپ خصوصی">
+              <img src="assets/img/student-3.jpg" alt="ویدیو رضایت دانشجوی منتورشیپ" loading="lazy">
+              <span class="play-btn play-btn-sm"><i class="fa-solid fa-play"></i></span>
+              <span class="video-duration"><i class="fa-solid fa-clock"></i> ۱:۵۸</span>
+            </button>
+            <div class="video-meta">
+              <strong>پویا م.</strong>
+              <small><i class="fa-solid fa-medal"></i> دانش‌آموختهٔ منتورشیپ خصوصی</small>
+            </div>
+          </article>
+        </div>
+
+        <div class="graduates-band reveal">
+          <div class="graduates-num">
+            <span class="counter" data-target="1000">۰</span><span class="plus">+</span>
+          </div>
+          <div class="graduates-text">
+            <strong>دانش‌آموخته در ۱۲ سال گذشته</strong>
+            <p>از مبتدی‌هایی که تازه وارد بازار شدند تا معامله‌گران حرفه‌ای؛ به جمع آن‌ها بپیوندید.</p>
+          </div>
+          <a href="#courses" class="btn btn-gold"><i class="fa-solid fa-graduation-cap"></i> شروع یادگیری</a>
+        </div>
       </div>
     </section>
 
@@ -525,6 +612,17 @@
     </section>
 
   </main>
+
+  <!-- ================= ویدیو مودال ================= -->
+  <div class="video-modal" id="videoModal" hidden>
+    <div class="video-modal-backdrop" data-close></div>
+    <div class="video-modal-dialog" role="dialog" aria-modal="true" aria-label="پخش ویدیو">
+      <button type="button" class="video-modal-close" data-close aria-label="بستن">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      <div class="video-modal-body" id="videoModalBody"></div>
+    </div>
+  </div>
 
   <!-- ================= Footer ================= -->
   <footer class="site-footer">
