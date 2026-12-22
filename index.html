@@ -42,11 +42,7 @@
   <header class="site-header" id="top">
     <div class="container header-inner">
       <a href="#top" class="brand">
-        <span class="brand-mark">م‌ظ</span>
-        <span class="brand-text">
-          <strong>محمود ظریف</strong>
-          <small><i class="fa-solid fa-circle" aria-hidden="true"></i> استراتژیست بازارهای مالی</small>
-        </span>
+        <img class="brand-logo" src="assets/img/logo.png" alt="محمود ظریف — استراتژیست بازارهای مالی">
       </a>
 
       <nav class="main-nav" aria-label="منوی اصلی">
@@ -72,8 +68,16 @@
 
     <!-- ================= Hero ================= -->
     <section class="hero">
-      <div class="hero-glow" aria-hidden="true"></div>
-      <div class="hero-grid" aria-hidden="true"></div>
+      <!-- رسانهٔ هیرو — بعداً با ویدیو جایگزین می‌شود -->
+      <div class="hero-media">
+        <img src="assets/img/hero-mahmood.jpg" alt="محمود ظریف، استراتژیست بازارهای مالی" fetchpriority="high">
+        <!-- نسخهٔ ویدیو (وقتی آماده شد):
+        <video autoplay muted loop playsinline poster="assets/img/hero-mahmood.jpg">
+          <source src="assets/video/hero.mp4" type="video/mp4">
+        </video>
+        -->
+      </div>
+      <div class="hero-overlay" aria-hidden="true"></div>
 
       <div class="container hero-inner">
         <div class="hero-content reveal">
@@ -103,26 +107,8 @@
             <li><i class="fa-solid fa-crosshairs"></i> تخصص XAU/USD</li>
             <li><i class="fa-solid fa-certificate"></i> ۱۲ سال تجربهٔ عملی</li>
           </ul>
-        </div>
+          </div>
 
-        <div class="hero-visual reveal" aria-hidden="true">
-          <div class="medallion">
-            <div class="medallion-ring"></div>
-            <div class="medallion-core">
-              <i class="fa-solid fa-coins"></i>
-              <span class="medallion-symbol">XAU<span>/USD</span></span>
-              <span class="medallion-label">حوزهٔ تخصصی</span>
-            </div>
-          </div>
-          <div class="float-card float-card-1">
-            <i class="fa-solid fa-chart-line"></i>
-            <div><strong>تحلیل تکنیکال</strong><small>ساختار بازار</small></div>
-          </div>
-          <div class="float-card float-card-2">
-            <i class="fa-solid fa-scale-balanced"></i>
-            <div><strong>مدیریت سرمایه</strong><small>ریسک کنترل‌شده</small></div>
-          </div>
-        </div>
       </div>
 
       <!-- تیکر -->
@@ -289,6 +275,7 @@
               </button>
               <span class="banner-badge"><i class="fa-solid fa-desktop"></i> پخش با اسپات پلیر</span>
             </div>
+            <div class="course-body">
             <div class="course-head">
               <span class="course-icon"><i class="fa-solid fa-seedling"></i></span>
               <span class="course-level">مبتدی</span>
@@ -309,12 +296,13 @@
               <li><i class="fa-solid fa-check"></i> پشتیبانی و رفع اشکال</li>
             </ul>
 
-            <a href="#contact" class="btn btn-ghost course-cta">ثبت‌نام در دوره</a>
+            <a href="course-basics.html" class="btn btn-ghost course-cta">جزئیات و ثبت‌نام</a>
+            </div>
           </article>
 
           <!-- دوره ۲ — ویژه -->
           <article class="course course-featured reveal">
-            <span class="course-ribbon"><i class="fa-solid fa-crown"></i> پرفروش‌ترین</span>
+            <span class="course-tag">پرفروش‌ترین</span>
             <div class="course-banner">
               <img src="assets/img/course-gold.jpg" alt="بنر دورهٔ مسیر طلا XAU/USD" loading="lazy">
               <button type="button" class="play-btn video-trigger" data-video="" data-spot="1"
@@ -323,6 +311,7 @@
               </button>
               <span class="banner-badge"><i class="fa-solid fa-desktop"></i> پخش با اسپات پلیر</span>
             </div>
+            <div class="course-body">
             <div class="course-head">
               <span class="course-icon"><i class="fa-solid fa-coins"></i></span>
               <span class="course-level">پیشرفته</span>
@@ -344,7 +333,8 @@
               <li><i class="fa-solid fa-check"></i> پشتیبانی مستمر</li>
             </ul>
 
-            <a href="#contact" class="btn btn-gold course-cta">ثبت‌نام در دوره</a>
+            <a href="course-gold.html" class="btn btn-gold course-cta">جزئیات و ثبت‌نام</a>
+            </div>
           </article>
 
           <!-- دوره ۳ -->
@@ -357,6 +347,7 @@
               </button>
               <span class="banner-badge"><i class="fa-solid fa-desktop"></i> پخش با اسپات پلیر</span>
             </div>
+            <div class="course-body">
             <div class="course-head">
               <span class="course-icon"><i class="fa-solid fa-user-tie"></i></span>
               <span class="course-level">خصوصی</span>
@@ -377,7 +368,8 @@
               <li><i class="fa-solid fa-check"></i> دسترسی مستقیم در طول دوره</li>
             </ul>
 
-            <a href="#contact" class="btn btn-ghost course-cta">درخواست مشاوره</a>
+            <a href="course-mentor.html" class="btn btn-ghost course-cta">جزئیات و ثبت‌نام</a>
+            </div>
           </article>
         </div>
 
@@ -631,11 +623,7 @@
     <div class="container">
       <div class="footer-top">
         <div class="footer-brand">
-          <span class="brand-mark">م‌ظ</span>
-          <div>
-            <strong>محمود ظریف</strong>
-            <small>استراتژیست و متخصص بازارهای مالی</small>
-          </div>
+          <img class="footer-logo" src="assets/img/logo.png" alt="محمود ظریف">
         </div>
 
         <nav class="footer-nav" aria-label="منوی فوتر">
