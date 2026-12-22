@@ -57,6 +57,7 @@
 /* ---------- متغیرها ---------- */
 :root {
   --bg: #ffffff;
+  --white: #ffffff;
   --bg-2: #f9f6ef;
   --bg-3: #f1ecdf;
   --panel: #ffffff;
@@ -280,13 +281,14 @@ em {
   color: var(--gold);
 }
 
-/* ---------- هیرو: عکس فول‌فریم ---------- */
+/* ---------- هیرو: ویدیو فول‌فریم ---------- */
 .hero {
   position: relative;
   background: #0e0d0b;
   overflow: hidden;
   display: flex;
   flex-direction: column;
+  min-height: 100svh;
 }
 
 .hero-media {
@@ -315,6 +317,10 @@ em {
 .hero-inner {
   position: relative;
   z-index: 2;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
   padding: 10.5rem 0 5rem;
 }
 
@@ -982,7 +988,7 @@ em {
   position: relative;
   display: block;
   width: 100%;
-  aspect-ratio: 3 / 2; /* ابعاد واقعی تصاویر */
+  aspect-ratio: 16 / 9; /* ابعاد واقعی تصاویر 2720×1530 */
   border: 0;
   padding: 0;
   cursor: pointer;
@@ -998,6 +1004,47 @@ em {
 }
 
 .video-card:hover .video-thumb img { transform: scale(1.05); }
+
+/* ---------- اینستاگرام ---------- */
+.ig-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 0.9rem;
+  margin-top: 2.6rem;
+}
+.ig-post {
+  position: relative;
+  display: block;
+  aspect-ratio: 1 / 1;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: var(--bg-3);
+}
+.ig-post img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+.ig-post:hover img { transform: scale(1.07); }
+.ig-overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-size: 1.5rem;
+  background: linear-gradient(180deg, rgba(10, 9, 7, 0) 45%, rgba(10, 9, 7, 0.62));
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+.ig-post:hover .ig-overlay,
+.ig-post:focus-visible .ig-overlay { opacity: 1; }
+.ig-follow {
+  text-align: center;
+  margin-top: 2.5rem;
+}
 
 .video-thumb::after {
   content: "";
@@ -1384,6 +1431,64 @@ em {
 }
 
 /* چیدمان محتوای دوره */
+/* ---------- بالای صفحهٔ دوره: بنر سمت چپ / توضیحات و قیمت سمت راست ---------- */
+.course-top {
+  padding-top: 78px;
+  background: linear-gradient(180deg, var(--bg-2), var(--white));
+  border-bottom: 1px solid var(--line-soft);
+}
+.course-top-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2.8rem;
+  align-items: center;
+  padding: 3rem 0 3.2rem;
+}
+.course-top .breadcrumb {
+  color: var(--muted);
+  margin-bottom: 1.1rem;
+}
+.course-top .breadcrumb a { color: var(--gold-deep); }
+.course-top h1 {
+  font-size: clamp(1.8rem, 4vw, 2.7rem);
+  font-weight: 900;
+  line-height: 1.45;
+  color: var(--text);
+}
+.course-lead {
+  color: var(--text-2);
+  margin-top: 0.9rem;
+  font-size: 1.03rem;
+  line-height: 2;
+  max-width: 580px;
+}
+.course-top .page-chips { margin-top: 1.4rem; }
+.course-top .page-chip {
+  color: var(--gold-deep);
+  background: rgba(184, 145, 43, 0.07);
+  border-color: rgba(184, 145, 43, 0.4);
+  backdrop-filter: none;
+}
+.course-top-banner {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  border-radius: 20px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-soft);
+  background: var(--bg-3);
+}
+.course-top-banner img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.course-top .info-card {
+  position: static;
+  margin-top: 1.7rem;
+}
+
 .course-section { padding: 4.5rem 0; }
 
 .course-layout {
@@ -1741,6 +1846,8 @@ em {
 
   .course-layout { grid-template-columns: 1fr; }
   .info-card { position: static; }
+  .course-top-grid { gap: 1.8rem; }
+  .ig-grid { grid-template-columns: repeat(3, 1fr); }
 }
 
 @media (max-width: 760px) {
@@ -1777,6 +1884,10 @@ em {
   .steps { grid-template-columns: 1fr; }
 
   .videos-grid { grid-template-columns: 1fr; max-width: 520px; margin-inline: auto; }
+
+  .course-top-grid { grid-template-columns: 1fr; gap: 1.6rem; padding: 2.2rem 0 2.6rem; }
+  .course-top-banner { order: -1; }
+  .course-top .info-card { margin-top: 1.4rem; }
 
   .graduates-band {
     flex-direction: column;
