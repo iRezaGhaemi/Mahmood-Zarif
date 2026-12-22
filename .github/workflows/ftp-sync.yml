@@ -1,0 +1,89 @@
+name: ftp-sync
+
+# Auto push/pull with the mahmoodzarif.com FTP hosting (runs on GitHub's
+# servers, which can reach the host — the agent sandbox cannot).
+#
+# - On every push to this branch: uploads the site to FTP.
+# - Daily schedule + manual dispatch: pulls newer files from hosting.
+# - Fail-safe: without the FTP_HOST secret the workflow just says "skip".
+# - Mode override: repository variable FTP_MODE (list | push | pull).
+#
+# One-time setup (Settings → Secrets and variables → Actions):
+#   Secrets: FTP_HOST, FTP_USER, FTP_PASSWORD
+#   Variables (optional): FTP_MODE=push, FTP_REMOTE_DIR, FTP_TLS=1
+on:
+  push:
+    branches: ["arena/700c5123-mahmood-zarif"]
+  schedule:
+    - cron: "17 4 * * *"   # daily pull (runs on the default branch once merged)
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Sync mode"
+        type: choice
+        options: [list, push, pull]
+        default: list
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ftp-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Determine mode
+        id: mode
+        run: |
+          MODE="${{ github.event.inputs.mode }}"
+          if [ -z "$MODE" ] && [ "${{ github.event_name }}" = "schedule" ]; then MODE="pull"; fi
+          if [ -z "$MODE" ]; then MODE="${{ vars.FTP_MODE }}"; fi
+          if [ -z "$MODE" ]; then MODE="list"; fi
+          echo "mode=$MODE" >> "$GITHUB_OUTPUT"
+          echo "Selected mode: $MODE (event: ${{ github.event_name }})"
+
+      - name: Check credentials
+        id: creds
+        env:
+          FTP_HOST: ${{ secrets.FTP_HOST }}
+        run: |
+          if [ -z "$FTP_HOST" ]; then
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::FTP_HOST secret not configured yet — skipping FTP sync. Add FTP_HOST / FTP_USER / FTP_PASSWORD in Settings → Secrets and variables → Actions."
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Run FTP ${{ steps.mode.outputs.mode }}
+        if: steps.creds.outputs.ready == 'true'
+        env:
+          FTP_HOST: ${{ secrets.FTP_HOST }}
+          FTP_USER: ${{ secrets.FTP_USER }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          FTP_REMOTE_DIR: ${{ vars.FTP_REMOTE_DIR }}
+          FTP_TLS: ${{ vars.FTP_TLS }}
+        run: |
+          if [ "${{ steps.mode.outputs.mode }}" = "push" ]; then
+            python3 tools/ftp-sync.py push --force
+          else
+            python3 tools/ftp-sync.py "${{ steps.mode.outputs.mode }}"
+          fi
+
+      - name: Commit pulled changes (pull mode only)
+        if: steps.creds.outputs.ready == 'true' && steps.mode.outputs.mode == 'pull'
+        run: |
+          if [ -n "$(git status --porcelain)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -A
+            git commit -m "chore: pull changes from hosting [ftp-sync]"
+            git push
+          else
+            echo "No remote changes to pull."
+          fi
