@@ -69,10 +69,21 @@ jobs:
           FTP_REMOTE_DIR: ${{ vars.FTP_REMOTE_DIR }}
           FTP_TLS: ${{ vars.FTP_TLS }}
         run: |
-          if [ "${{ steps.mode.outputs.mode }}" = "push" ]; then
-            python3 tools/ftp-sync.py push --force
+          set -o pipefail
+          MODE="${{ steps.mode.outputs.mode }}"
+          if [ "$MODE" = "push" ]; then
+            python3 tools/ftp-sync.py push --force 2>&1 | tee sync.log
           else
-            python3 tools/ftp-sync.py "${{ steps.mode.outputs.mode }}"
+            python3 tools/ftp-sync.py "$MODE" 2>&1 | tee sync.log
+          fi
+          SUMMARY="$(grep -E '^(remote tree|PUSH done|PULL done|Could not auto|FTP_REMOTE_DIR)' sync.log | head -1)"
+          if [ -n "$SUMMARY" ]; then echo "::notice::$SUMMARY"; fi
+
+      - name: Report failure details
+        if: failure()
+        run: |
+          if [ -f sync.log ]; then
+            echo "::error::$(tail -c 700 sync.log | tr '\n' ' ')"
           fi
 
       - name: Commit pulled changes (pull mode only)
