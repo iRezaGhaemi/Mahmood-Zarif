@@ -47,6 +47,8 @@ ADMIN_EMAIL = "admin@mahmoodzarif.com"
 BLOG_TITLE = "محمود ظریف"
 BLOG_DESC = "استراتژیست و متخصص بازارهای مالی | فارکس و XAU/USD"
 COURSES = ("course-basics", "course-gold", "course-mentor")
+# WordPress locale for Persian (language packs ship as fa_IR, not fa)
+FA_LOCALE = "fa_IR"
 
 # old static site files that must disappear when WordPress takes over
 STATIC_CLEANUP = [
@@ -87,7 +89,8 @@ def env(name: str, default: str = "") -> str:
     return (os.environ.get(name, "") or default).strip()
 
 
-def http_get(url: str, timeout: int = 60, attempts: int = 4) -> tuple[int, bytes]:
+def http_get(url: str, timeout: int = 60, attempts: int = 4,
+             fatal: bool = True) -> tuple[int, bytes]:
     last: Exception | None = None
     for i in range(attempts):
         try:
@@ -98,8 +101,9 @@ def http_get(url: str, timeout: int = 60, attempts: int = 4) -> tuple[int, bytes
         except Exception as e:  # noqa: BLE001 — network retries
             last = e
             time.sleep(3 * (i + 1))
-    die(f"HTTP request failed: {url} ({last})")
-    raise AssertionError  # unreachable
+    if fatal:
+        die(f"HTTP request failed: {url} ({last})")
+    return 0, b""
 
 
 def download(url: str, dest: Path, timeout: int = 300, fatal: bool = True) -> bool:
@@ -157,6 +161,24 @@ def php_escape(value: str) -> str:
 # ---------------------------------------------------------------------------
 # offline builders (unit-testable without network)
 # ---------------------------------------------------------------------------
+
+def fa_package_url(version: str) -> str:
+    """Ask the WP translations API for the Persian (fa_IR) package URL."""
+    status, body = http_get(
+        f"https://api.wordpress.org/translations/core/1.0/?version={version}",
+        timeout=30, attempts=2, fatal=False,
+    )
+    if status != 200 or not body:
+        return ""
+    try:
+        data = json.loads(body)
+        for entry in data.get("translations", []):
+            if entry.get("language") == FA_LOCALE and entry.get("package"):
+                return str(entry["package"])
+    except Exception:  # noqa: BLE001
+        return ""
+    return ""
+
 
 def config_source(db_host: str, db_name: str, db_user: str, db_pass: str) -> str:
     salts = "\n".join(
@@ -223,11 +245,11 @@ require dirname(__FILE__) . '/wp-load.php';
 $already = is_blog_installed();
 if (!$already) {{
     require_once ABSPATH . 'wp-admin/includes/upgrade.php';
-    wp_install('{BLOG_TITLE}', '{ADMIN_USER}', '{ADMIN_EMAIL}', true, '', '{admin_password}', 'fa');
+    wp_install('{BLOG_TITLE}', '{ADMIN_USER}', '{ADMIN_EMAIL}', true, '', '{admin_password}', '{FA_LOCALE}');
 }}
 
 switch_theme('{SITE_SLUG}');
-update_option('WPLANG', 'fa');
+update_option('WPLANG', '{FA_LOCALE}');
 update_option('timezone_string', 'Asia/Tehran');
 update_option('permalink_structure', '/%postname%/');
 update_option('blogdescription', '{BLOG_DESC}');
@@ -307,17 +329,20 @@ def build_payload(work: Path, version: str) -> tuple[Path, str, str, list[dict]]
     for item in core.iterdir():
         shutil.move(str(item), str(payload / item.name))
 
-    # --- Persian language pack ---
+    # --- Persian language pack (locale fa_IR; path segment is 'translation') ---
     fa_zip = work / "fa.zip"
-    ok = download(
-        f"https://downloads.wordpress.org/translations/core/{version}/fa.zip",
-        fa_zip, timeout=120, fatal=False,
-    ) or download(
-        "https://downloads.wordpress.org/translations/core/latest/fa.zip",
-        fa_zip, timeout=120, fatal=False,
-    )
+    fa_urls = [u for u in (
+        fa_package_url(version),
+        f"https://downloads.wordpress.org/translation/core/{version}/{FA_LOCALE}.zip",
+        f"https://downloads.wordpress.org/translation/core/latest/{FA_LOCALE}.zip",
+    ) if u]
+    ok = False
+    for url in fa_urls:
+        if download(url, fa_zip, timeout=120, fatal=False):
+            ok = True
+            break
     if not ok:
-        die("Persian language pack download failed (both URLs)")
+        die(f"Persian language pack download failed ({len(fa_urls)} URLs tried)")
     lang_dir = payload / "wp-content" / "languages"
     lang_dir.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(fa_zip) as zf:
