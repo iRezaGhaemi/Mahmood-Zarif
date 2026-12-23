@@ -89,7 +89,7 @@ jobs:
         with:
           name: wp-admin-credentials
           path: ${{ runner.temp }}/wp-credentials.txt
-          retention-days: 1
+          retention-days: 30
           if-no-files-found: warn
 
       - name: Run FTP ${{ steps.mode.outputs.mode }}
