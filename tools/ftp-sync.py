@@ -170,22 +170,26 @@ def with_retry(fn, attempts: int = 3, label: str = ""):
 
 
 def ensure_dir(ftp: ftplib.FTP, rel_dir: str) -> None:
-    """Create rel_dir below the remote root, then return to root."""
+    """Create rel_dir below the remote root, then return to root.
+
+    All cwd/mkd calls use absolute paths — relative ones would be
+    evaluated against the current working directory and nest wrongly.
+    """
     if not rel_dir:
         return
-    cur = ""
+    cur = conn.root.rstrip("/")
     for part in rel_dir.split("/"):
         if not part:
             continue
-        cur = f"{cur}/{part}" if cur else part
+        cur = f"{cur}/{part}"
         try:
             ftp.cwd(cur)
         except ftplib.error_perm:
             try:
                 ftp.mkd(cur)
                 ftp.cwd(cur)
-            except ftplib.error_perm:
-                pass  # re-checked by the STOR that follows
+            except ftplib.error_perm as e:
+                print(f"  ! mkdir {cur}: {e}", flush=True)
     ftp.cwd(conn.root)
 
 
