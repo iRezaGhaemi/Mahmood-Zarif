@@ -46,20 +46,29 @@ WEB_DIRS = ("public_html", "www", "htdocs", "web")
 WEB_ROOT_HINTS = {"index.html", "index.htm", "index.php", "default.html", ".htaccess"}
 
 
-def local_files() -> list[Path]:
-    """Site payload: everything in the repo except internals/tooling."""
+def local_files(base: Path | None = None, only: list[str] | None = None) -> list[Path]:
+    """Site payload: everything under `base` (default: the repo) except internals.
+
+    `only` restricts the result to relative paths that equal or start with
+    one of the given prefixes (on a "/" boundary).
+    """
+    base = base or ROOT
     out: list[Path] = []
-    for p in sorted(ROOT.rglob("*")):
-        rel = p.relative_to(ROOT)
+    for p in sorted(base.rglob("*")):
+        rel = p.relative_to(base)
         if any(part in EXCLUDE_DIRS for part in rel.parts):
             continue
         if not p.is_file() or p.name in EXCLUDE_FILES:
             continue
         # skip top-level markdown notes, but keep .htaccess
-        if p.parent == ROOT and p.suffix.lower() == ".md":
+        if p.parent == base and p.suffix.lower() == ".md":
             continue
-        if p.parent == ROOT and p.name.startswith(".") and p.name != ".htaccess":
+        if p.parent == base and p.name.startswith(".") and p.name != ".htaccess":
             continue
+        if only:
+            rel_posix = rel.as_posix()
+            if not any(rel_posix == pre or rel_posix.startswith(pre + "/") for pre in only):
+                continue
         out.append(p)
     return out
 
@@ -169,6 +178,9 @@ def with_retry(fn, attempts: int = 3, label: str = ""):
     raise SystemExit(f"FAILED {label}: {last}")
 
 
+_known_dirs: set[str] = set()  # rel dirs confirmed to exist this run
+
+
 def ensure_dir(ftp: ftplib.FTP, rel_dir: str) -> None:
     """Create rel_dir below the remote root, then return to root.
 
@@ -176,6 +188,9 @@ def ensure_dir(ftp: ftplib.FTP, rel_dir: str) -> None:
     evaluated against the current working directory and nest wrongly.
     """
     if not rel_dir:
+        return
+    if rel_dir in _known_dirs:
+        ftp.cwd(conn.root)
         return
     cur = conn.root.rstrip("/")
     for part in rel_dir.split("/"):
@@ -190,11 +205,17 @@ def ensure_dir(ftp: ftplib.FTP, rel_dir: str) -> None:
                 ftp.cwd(cur)
             except ftplib.error_perm as e:
                 print(f"  ! mkdir {cur}: {e}", flush=True)
+    acc = ""
+    for part in rel_dir.split("/"):
+        if not part:
+            continue
+        acc = f"{acc}/{part}" if acc else part
+        _known_dirs.add(acc)
     ftp.cwd(conn.root)
 
 
-def remote_tree(ftp: ftplib.FTP) -> list[tuple[str, int]]:
-    """Recursive listing of (relative path, size) starting at remote root."""
+def remote_tree(ftp: ftplib.FTP, prefix: str = "") -> list[tuple[str, int]]:
+    """Recursive listing of (relative path, size) from `prefix` (default: root)."""
     entries: list[tuple[str, int]] = []
 
     def walk(prefix: str) -> None:
@@ -242,7 +263,7 @@ def remote_tree(ftp: ftplib.FTP) -> list[tuple[str, int]]:
                 size = 0
             entries.append((rel, size))
 
-    walk("")
+    walk(prefix)
     return sorted(entries)
 
 
@@ -263,14 +284,6 @@ def remote_mdtm(ftp: ftplib.FTP, rel: str) -> float | None:
 
 # ---------- commands ----------
 
-def cmd_local() -> None:
-    files = local_files()
-    total = sum(p.stat().st_size for p in files)
-    print(f"local payload: {len(files)} files, {total:,} bytes")
-    for p in files:
-        print(f"  {p.relative_to(ROOT)}  ({p.stat().st_size:,} B)")
-
-
 def cmd_list() -> None:
     tree = with_retry(remote_tree, label="list")
     print(f"remote tree @ {conn.host}:{conn.root}  ->  {len(tree)} files")
@@ -278,9 +291,26 @@ def cmd_list() -> None:
         print(f"  {rel}  ({size:,} B)")
 
 
-def cmd_push(force: bool) -> None:
-    files = local_files()
-    remote = dict(with_retry(remote_tree, label="list-before-push"))
+def _remote_for(prefixes: list[str]) -> dict[str, int]:
+    """Merged remote size map for the given prefixes ([""] = full tree)."""
+    out: dict[str, int] = {}
+    for pre in prefixes:
+        for rel, size in with_retry(lambda ftp, pre=pre: remote_tree(ftp, pre),
+                                    label="list-before-push"):
+            out[rel] = size
+    return out
+
+
+def cmd_push(force: bool = False, source: str = "", only: list[str] | None = None) -> None:
+    base = Path(source).resolve() if source else ROOT
+    if not base.is_dir():
+        sys.exit(f"--source directory not found: {base}")
+    _known_dirs.clear()
+    files = local_files(base, only)
+    if not files:
+        print("PUSH done: uploaded 0 file(s), 0 bytes; skipped 0 unchanged")
+        return
+    remote = _remote_for(only or [""])
     # one-time cleanup: earlier CI runs raced their tee log into the payload
     if "sync.log" in remote:
         def _cleanup(ftp):
@@ -293,7 +323,7 @@ def cmd_push(force: bool) -> None:
     uploaded = skipped = 0
     sent_bytes = 0
     for p in files:
-        rel = p.relative_to(ROOT).as_posix()
+        rel = p.relative_to(base).as_posix()
         size = p.stat().st_size
         if not force and remote.get(rel) == size:
             skipped += 1
@@ -312,13 +342,18 @@ def cmd_push(force: bool) -> None:
     print(f"PUSH done: uploaded {uploaded} file(s), {sent_bytes:,} bytes; skipped {skipped} unchanged")
 
 
-def cmd_pull() -> None:
+def cmd_pull(only: list[str] | None = None) -> None:
     """Download remote files that are NEWER than the local copy.
 
     Never overwrites a local file that is newer (or same age) — this
     guarantees a stale hosting copy can never revert repo content.
+    With `only`, restricts to the given path prefixes.
     """
-    tree = with_retry(remote_tree, label="list-before-pull")
+    _known_dirs.clear()
+    tree = []
+    for pre in (only or [""]):
+        tree.extend(with_retry(lambda ftp, pre=pre: remote_tree(ftp, pre),
+                               label="list-before-pull"))
     downloaded = 0
     got_bytes = 0
     for rel, size in tree:
@@ -347,22 +382,107 @@ def cmd_pull() -> None:
     print(f"PULL done: downloaded {downloaded} file(s), {got_bytes:,} bytes")
 
 
+PROTECT = {
+    "wp-admin", "wp-content", "wp-includes", "wp-config.php", ".htaccess",
+    ".htpasswd", "robots.txt", "cgi-bin", "index.php", "wp-login.php", ".user.ini",
+}
+
+
+def _delete_path(ftp: ftplib.FTP, rel: str) -> None:
+    """Delete a remote file or directory (recursive); refuses protected paths."""
+    rel = rel.strip("/")
+    if not rel or rel in PROTECT or rel.split("/")[0] in PROTECT:
+        print(f"  ! refused to delete protected path: {rel or '(root)'}", flush=True)
+        return
+    ftp.cwd(conn.root)
+    try:
+        ftp.delete(rel)
+        print(f"  - {rel}", flush=True)
+        return
+    except ftplib.error_perm:
+        pass  # not a plain file → try directory
+    children: list[str] = []
+    try:
+        for name, facts in ftp.mlsd(rel, facts=["type"]):
+            if name not in (".", ".."):
+                children.append(f"{rel}/{name}")
+    except ftplib.all_errors:
+        try:
+            raw = ftp.nlst(rel)
+        except ftplib.all_errors:
+            raw = []
+        for name in raw:
+            base = name.rstrip("/").rsplit("/", 1)[-1]
+            if base in (".", ".."):
+                continue
+            children.append(name if name.startswith(rel + "/") else f"{rel}/{base}")
+    for child in children:
+        _delete_path(ftp, child)
+    try:
+        ftp.rmd(rel)
+        print(f"  - {rel}/ (dir removed)", flush=True)
+    except ftplib.error_perm as e:
+        if children:
+            print(f"  ! rmd {rel}: {e}", flush=True)
+
+
+def cmd_delete(manifest: str) -> None:
+    """Delete remote paths listed in `manifest` (one per line, # = comment)."""
+    mp = Path(manifest)
+    if not mp.is_file():
+        sys.exit(f"manifest not found: {manifest}")
+    items = []
+    for line in mp.read_text(encoding="utf-8").splitlines():
+        line = line.strip().strip("/")
+        if line and not line.startswith("#"):
+            items.append(line)
+    if not items:
+        print("DELETE done: nothing to delete")
+        return
+
+    def do(ftp):
+        for rel in items:
+            _delete_path(ftp, rel)
+        ftp.cwd(conn.root)
+
+    with_retry(do, label="delete")
+    print(f"DELETE done: processed {len(items)} path(s)")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description="FTP sync for mahmoodzarif.com")
-    ap.add_argument("mode", choices=["list", "push", "pull", "local"])
+    ap.add_argument("mode", choices=["list", "push", "pull", "local", "delete"])
     ap.add_argument("--force", action="store_true", help="push: re-upload everything")
+    ap.add_argument("--source", default="",
+                    help="push: local directory to upload instead of the repo root")
+    ap.add_argument("--only", default="",
+                    help="comma-separated path prefixes to include (push/pull/local)")
+    ap.add_argument("--manifest", default="",
+                    help="delete: file with remote paths to delete (one per line)")
     args = ap.parse_args()
+    only = [x.strip().strip("/") for x in args.only.split(",") if x.strip()] or None
 
     if args.mode == "local":
-        cmd_local()
+        files = local_files(Path(args.source).resolve() if args.source else None, only)
+        total = sum(p.stat().st_size for p in files)
+        base = Path(args.source).resolve() if args.source else ROOT
+        print(f"local payload: {len(files)} files, {total:,} bytes")
+        for p in files:
+            print(f"  {p.relative_to(base)}  ({p.stat().st_size:,} B)")
         return
-    print(f"host={conn.host} tls={conn.tls} remote_dir={conn.remote_dir or '(auto)'} mode={args.mode}", flush=True)
+    print(f"host={conn.host} tls={conn.tls} remote_dir={conn.remote_dir or '(auto)'} mode={args.mode}"
+          + (f" only={','.join(only)}" if only else "")
+          + (f" source={args.source}" if args.source else ""), flush=True)
     if args.mode == "list":
         cmd_list()
     elif args.mode == "push":
-        cmd_push(force=args.force)
+        cmd_push(force=args.force, source=args.source, only=only)
     elif args.mode == "pull":
-        cmd_pull()
+        cmd_pull(only=only)
+    elif args.mode == "delete":
+        if not args.manifest:
+            sys.exit("--manifest is required for delete")
+        cmd_delete(args.manifest)
 
 
 if __name__ == "__main__":
