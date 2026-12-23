@@ -220,12 +220,13 @@ def remote_tree(ftp: ftplib.FTP, prefix: str = "") -> list[tuple[str, int]]:
 
     def walk(prefix: str) -> None:
         target = prefix if prefix else "."
+        # NOTE: ftplib.mlsd() is lazy — server errors (e.g. 550 on a path
+        # that does not exist yet) surface during ITERATION, so the for
+        # loop itself must be inside the try.
+        listed = False
         try:
-            iterator = ftp.mlsd(target, facts=["type", "size"])
-        except (ftplib.error_perm, NotImplementedError):
-            iterator = None
-        if iterator is not None:
-            for name, facts in iterator:
+            for name, facts in ftp.mlsd(target, facts=["type", "size"]):
+                listed = True
                 if name in (".", ".."):
                     continue
                 rel = f"{prefix}/{name}" if prefix else name
@@ -237,6 +238,9 @@ def remote_tree(ftp: ftplib.FTP, prefix: str = "") -> list[tuple[str, int]]:
                     except ValueError:
                         size = 0
                     entries.append((rel, size))
+        except (ftplib.error_perm, NotImplementedError):
+            listed = False
+        if listed:
             return
         # fallback: nlst + SIZE
         cur_prefix = prefix
