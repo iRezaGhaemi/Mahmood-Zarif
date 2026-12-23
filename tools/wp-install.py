@@ -259,6 +259,13 @@ if (!$already) {{
     wp_install('{BLOG_TITLE}', '{ADMIN_USER}', '{ADMIN_EMAIL}', true, '', '{admin_password}', '{FA_LOCALE}');
 }}
 
+// Always align the admin password with this run's generated password so
+// the credentials artifact is valid even on re-runs (already installed).
+$mz_user = get_user_by('login', '{ADMIN_USER}');
+if ($mz_user) {{
+    wp_set_password('{admin_password}', $mz_user->ID);
+}}
+
 switch_theme('{SITE_SLUG}');
 update_option('WPLANG', '{FA_LOCALE}');
 update_option('timezone_string', 'Asia/Tehran');
@@ -444,11 +451,31 @@ def main() -> None:
         snippet = re.sub(r"\s+", " ", text)[:400]
         die(f"installer did not confirm success (HTTP {status}): {snippet}")
 
-    # sanity: wp-login.php alive + Persian
-    status, body = http_get(f"{base}/wp-login.php", timeout=60, attempts=3)
-    login_text = body.decode("utf-8", "replace")
-    if status != 200 or "wp-submit" not in login_text:
-        die(f"wp-login.php check failed (HTTP {status})")
+    # diagnostics: what does the homepage serve right now?
+    h_status, h_body = http_get(f"{base}/", timeout=60, attempts=2)
+    h_text = h_body.decode("utf-8", "replace")
+    if "wp-content/themes/" in h_text:
+        log(f"homepage: HTTP {h_status} -> custom theme (WordPress serving)")
+    elif "<title>" in h_text and "wp-content" not in h_text:
+        log(f"homepage: HTTP {h_status} -> old static site still in place")
+    else:
+        log(f"homepage: HTTP {h_status} -> {re.sub(r'\s+', ' ', h_text)[:200]}")
+
+    # sanity: wp-login.php alive + Persian (retry — 507 can be transient
+    # resource pressure on shared hosting; include body on final failure)
+    login_status, login_body = 0, b""
+    for attempt in range(3):
+        login_status, login_body = http_get(
+            f"{base}/wp-login.php", timeout=60, attempts=2, fatal=False
+        )
+        login_text = login_body.decode("utf-8", "replace")
+        if login_status == 200 and "wp-submit" in login_text:
+            break
+        log(f"wp-login attempt {attempt + 1}: HTTP {login_status}")
+        time.sleep(15)
+    if login_status != 200 or "wp-submit" not in login_text:
+        snippet = re.sub(r"\s+", " ", login_text)[:400]
+        die(f"wp-login.php check failed (HTTP {login_status}): {snippet}")
     log("wp-login.php OK"
         + (" (Persian UI)" if ("ورود به" in login_text or "رمز عبور" in login_text) else ""))
 
