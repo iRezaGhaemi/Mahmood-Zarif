@@ -400,7 +400,7 @@ def build_payload(work: Path, version: str) -> tuple[Path, str, str, list[dict]]
     return payload, installer_name, admin_password, seed
 
 
-def run_ftp(args: list[str], label: str) -> None:
+def run_ftp(args: list[str], label: str) -> str:
     log(f"ftp-sync {' '.join(args)}")
     proc = subprocess.run(
         [sys.executable, str(FTP_SYNC)] + args,
@@ -412,6 +412,7 @@ def run_ftp(args: list[str], label: str) -> None:
     sys.stderr.write(proc.stderr)
     if proc.returncode != 0:
         die(f"ftp-sync {label} exited with {proc.returncode}")
+    return proc.stdout
 
 
 def main() -> None:
@@ -451,10 +452,18 @@ def main() -> None:
     log("wp-login.php OK"
         + (" (Persian UI)" if ("ورود به" in login_text or "رمز عبور" in login_text) else ""))
 
-    # remove installer + old static site (installer may already be gone)
+    # remove ALL installer files (this run's + leftovers from failed runs)
+    # and the old static site
+    listing = run_ftp(["list"], "list")
+    stale = sorted({
+        m for m in re.findall(r"^\s+(\S*mz-install\S*\.php)\s+\(", listing, re.M)
+    })
+    if installer_name not in stale:
+        stale.append(installer_name)
+    log(f"installer files to remove: {', '.join(stale)}")
     manifest = work / "cleanup.txt"
     manifest.write_text(
-        "\n".join(STATIC_CLEANUP + [installer_name]) + "\n", encoding="utf-8"
+        "\n".join(STATIC_CLEANUP + stale) + "\n", encoding="utf-8"
     )
     run_ftp(["delete", "--manifest", str(manifest)], "delete")
 
