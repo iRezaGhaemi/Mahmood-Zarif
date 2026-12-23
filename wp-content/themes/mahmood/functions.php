@@ -169,6 +169,15 @@ function mahmood_contact_handler($req) {
     if ($inserted === false) {
         return mahmood_contact_response(array('ok' => false, 'error' => 'server_error'), 500);
     }
+
+    // اتصال به پلاگین پیامک (mahmood-sms): اعلان مدیر + پاسخ خودکار
+    do_action('mz_contact_received', array(
+        'name'     => $name,
+        'phone'    => $phone,
+        'interest' => $interest,
+        'message'  => $message,
+    ));
+
     return mahmood_contact_response(array('ok' => true), 200);
 }
 

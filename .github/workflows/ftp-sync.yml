@@ -24,7 +24,7 @@ on:
       mode:
         description: "Sync mode"
         type: choice
-        options: [list, push, pull, wp-install]
+        options: [list, push, pull, wp-install, wp-plugins]
         default: list
 
 permissions:
@@ -92,8 +92,23 @@ jobs:
           retention-days: 30
           if-no-files-found: warn
 
+      - name: Install WordPress plugins (manual)
+        if: steps.creds.outputs.ready == 'true' && steps.mode.outputs.mode == 'wp-plugins'
+        env:
+          FTP_HOST: ${{ secrets.FTP_HOST }}
+          FTP_USER: ${{ secrets.FTP_USER }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          FTP_REMOTE_DIR: ${{ vars.FTP_REMOTE_DIR }}
+          FTP_TLS: ${{ vars.FTP_TLS }}
+        run: |
+          set -o pipefail
+          LOG="$RUNNER_TEMP/wp-plugins.log"
+          python3 tools/wp-plugins.py 2>&1 | tee "$LOG"
+          SUMMARY="$(grep -E '^(WP PLUGINS done|WP INSTALL failed)' "$LOG" | tail -1)"
+          if [ -n "$SUMMARY" ]; then echo "::notice::$SUMMARY"; fi
+
       - name: Run FTP ${{ steps.mode.outputs.mode }}
-        if: steps.creds.outputs.ready == 'true' && steps.mode.outputs.mode != 'wp-install'
+        if: steps.creds.outputs.ready == 'true' && steps.mode.outputs.mode != 'wp-install' && steps.mode.outputs.mode != 'wp-plugins'
         env:
           FTP_HOST: ${{ secrets.FTP_HOST }}
           FTP_USER: ${{ secrets.FTP_USER }}
@@ -106,7 +121,7 @@ jobs:
           LOG="$RUNNER_TEMP/ftp-sync.log"
           ARGS="$MODE"
           if [ "$MODE" = "push" ] || [ "$MODE" = "pull" ]; then
-            ARGS="$ARGS --only wp-content/themes/mahmood"
+            ARGS="$ARGS --only wp-content/themes/mahmood,wp-content/plugins/mahmood-sms"
           fi
           python3 tools/ftp-sync.py $ARGS 2>&1 | tee "$LOG"
           SUMMARY="$(grep -E '^(PUSH done|PULL done|DELETE done)' "$LOG" | head -1)"
@@ -118,9 +133,9 @@ jobs:
       - name: Report failure details
         if: failure()
         run: |
-          for LOG in "$RUNNER_TEMP/wp-install.log" "$RUNNER_TEMP/ftp-sync.log"; do
+          for LOG in "$RUNNER_TEMP/wp-install.log" "$RUNNER_TEMP/wp-plugins.log" "$RUNNER_TEMP/ftp-sync.log"; do
             if [ -f "$LOG" ]; then
-              SUMMARY="$(grep -E '^(WP INSTALL failed|FAILED |Error|error:)' "$LOG" | tail -1)"
+              SUMMARY="$(grep -E '^(WP INSTALL failed|WP PLUGINS failed|FAILED |Error|error:)' "$LOG" | tail -1)"
               if [ -n "$SUMMARY" ]; then
                 echo "::error::$SUMMARY"
               else
