@@ -459,7 +459,8 @@ def main() -> None:
     elif "<title>" in h_text and "wp-content" not in h_text:
         log(f"homepage: HTTP {h_status} -> old static site still in place")
     else:
-        log(f"homepage: HTTP {h_status} -> {re.sub(r'\s+', ' ', h_text)[:200]}")
+        h_snip = re.sub(r"\s+", " ", h_text)[:200]
+        log(f"homepage: HTTP {h_status} -> {h_snip}")
 
     # sanity: wp-login.php alive + Persian (retry — 507 can be transient
     # resource pressure on shared hosting; include body on final failure)
@@ -473,11 +474,28 @@ def main() -> None:
             break
         log(f"wp-login attempt {attempt + 1}: HTTP {login_status}")
         time.sleep(15)
-    if login_status != 200 or "wp-submit" not in login_text:
+    waf_markers = (
+        "web application firewall", "access denied", "has been blocked",
+        "proxy or vpn", "your location",
+    )
+    blocked_by_waf = any(m in login_text.lower() for m in waf_markers)
+    if blocked_by_waf:
+        # Their WAF blocks datacenter IPs on login paths — the runner's
+        # AWS range is flagged. Residential IPs (the owner's browser) are
+        # normally allowed, so this is a warning, not a failure.
+        print(
+            "::notice::wp-login.php is WAF-blocked from runner IPs "
+            "(expected) — install itself succeeded; verify /wp-admin/ "
+            "from your own browser.",
+            flush=True,
+        )
+        log("wp-login.php: WAF block from datacenter IP (skipped as fatal)")
+    elif login_status != 200 or "wp-submit" not in login_text:
         snippet = re.sub(r"\s+", " ", login_text)[:400]
         die(f"wp-login.php check failed (HTTP {login_status}): {snippet}")
-    log("wp-login.php OK"
-        + (" (Persian UI)" if ("ورود به" in login_text or "رمز عبور" in login_text) else ""))
+    else:
+        log("wp-login.php OK"
+            + (" (Persian UI)" if ("ورود به" in login_text or "رمز عبور" in login_text) else ""))
 
     # remove ALL installer files (this run's + leftovers from failed runs)
     # and the old static site
