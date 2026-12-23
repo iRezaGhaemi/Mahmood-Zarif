@@ -89,12 +89,23 @@ def env(name: str, default: str = "") -> str:
     return (os.environ.get(name, "") or default).strip()
 
 
+BROWSER_UA = (
+    "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
+    "(KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
+)
+
+
 def http_get(url: str, timeout: int = 60, attempts: int = 4,
              fatal: bool = True) -> tuple[int, bytes]:
     last: Exception | None = None
+    req = urllib.request.Request(url, headers={
+        "User-Agent": BROWSER_UA,
+        "Accept": "text/html,application/xhtml+xml,application/json;q=0.9,*/*;q=0.8",
+        "Accept-Language": "fa,en;q=0.9",
+    })
     for i in range(attempts):
         try:
-            with urllib.request.urlopen(url, timeout=timeout) as resp:
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
                 return resp.status, resp.read()
         except urllib.error.HTTPError as e:
             return e.code, e.read()
@@ -429,7 +440,8 @@ def main() -> None:
     text = body.decode("utf-8", "replace")
     log(f"installer response: HTTP {status} -> {text[:300]}")
     if '"ok":true' not in text:
-        die(f"installer did not confirm success (HTTP {status})")
+        snippet = re.sub(r"\s+", " ", text)[:400]
+        die(f"installer did not confirm success (HTTP {status}): {snippet}")
 
     # sanity: wp-login.php alive + Persian
     status, body = http_get(f"{base}/wp-login.php", timeout=60, attempts=3)
