@@ -3,7 +3,7 @@ name: ftp-sync
 # Auto push/pull with the mahmoodzarif.com FTP hosting (runs on GitHub's
 # servers, which can reach the host — the agent sandbox cannot).
 #
-# - On every push to this branch: uploads the site to FTP.
+# - On every push to this branch: uploads the site to FTP (default mode).
 # - Daily schedule + manual dispatch: pulls newer files from hosting.
 # - Fail-safe: without the FTP_HOST secret the workflow just says "skip".
 # - Mode override: repository variable FTP_MODE (list | push | pull).
@@ -44,7 +44,7 @@ jobs:
           MODE="${{ github.event.inputs.mode }}"
           if [ -z "$MODE" ] && [ "${{ github.event_name }}" = "schedule" ]; then MODE="pull"; fi
           if [ -z "$MODE" ]; then MODE="${{ vars.FTP_MODE }}"; fi
-          if [ -z "$MODE" ]; then MODE="list"; fi
+          if [ -z "$MODE" ]; then MODE="push"; fi
           echo "mode=$MODE" >> "$GITHUB_OUTPUT"
           echo "Selected mode: $MODE (event: ${{ github.event_name }})"
 
