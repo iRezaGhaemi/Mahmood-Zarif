@@ -39,7 +39,7 @@ EXCLUDE_DIRS = {
     "build", "dist", "out", "target", "coverage",
 }
 # Never sync these files.
-EXCLUDE_FILES = {".gitignore", ".gitattributes"}
+EXCLUDE_FILES = {".gitignore", ".gitattributes", "sync.log"}
 # Common web-root folder names on shared hosting (cPanel etc.).
 WEB_DIRS = ("public_html", "www", "htdocs", "web")
 # Signs that the home directory itself IS the web root (chrooted accounts).
@@ -280,9 +280,16 @@ def cmd_list() -> None:
 
 def cmd_push(force: bool) -> None:
     files = local_files()
-    remote: dict[str, int] = {}
-    if not force:
-        remote = dict(with_retry(remote_tree, label="list-before-push"))
+    remote = dict(with_retry(remote_tree, label="list-before-push"))
+    # one-time cleanup: earlier CI runs raced their tee log into the payload
+    if "sync.log" in remote:
+        def _cleanup(ftp):
+            try:
+                ftp.delete("sync.log")
+                print("  - removed leftover remote sync.log", flush=True)
+            except ftplib.all_errors as e:
+                print(f"  ! could not remove remote sync.log: {e}", flush=True)
+        with_retry(_cleanup, label="cleanup sync.log")
     uploaded = skipped = 0
     sent_bytes = 0
     for p in files:
