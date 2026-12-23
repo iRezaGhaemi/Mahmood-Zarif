@@ -115,6 +115,9 @@ jobs:
             SUMMARY="$(grep -E '^(remote tree|Could not auto|FTP_REMOTE_DIR)' "$LOG" | head -1)"
           fi
           if [ -n "$SUMMARY" ]; then echo "::notice::$SUMMARY"; fi
+          if grep -q 'api/config.php generated' "$LOG"; then
+            echo "::notice::DB config generated from secrets and included in this upload"
+          fi
 
       - name: Report failure details
         if: failure()
