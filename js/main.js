@@ -52,13 +52,51 @@ if (yearEl) {
   yearEl.textContent = faDigits(new Date().getFullYear());
 }
 
-// ---------- ارسال فرم (تا زمان اتصال بک‌اند) ----------
+// ---------- ارسال فرم (ذخیره در دیتابیس از طریق api/contact.php) ----------
 const contactForm = document.querySelector(".contact-form");
 if (contactForm) {
-  contactForm.addEventListener("submit", (e) => {
+  const formStatus = contactForm.querySelector(".form-status");
+  const submitBtn = contactForm.querySelector('button[type="submit"]');
+  const setStatus = (text, kind) => {
+    if (!formStatus) return;
+    formStatus.textContent = text;
+    formStatus.className = "form-status" + (kind ? " " + kind : "");
+  };
+
+  contactForm.addEventListener("submit", async (e) => {
     e.preventDefault();
-    alert("پیام شما ثبت شد؛ به‌زودی با شما در تماس خواهم بود. 🙏");
-    contactForm.reset();
+    const btnHtml = submitBtn ? submitBtn.innerHTML : "";
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> در حال ارسال...';
+    }
+    setStatus("");
+    try {
+      const res = await fetch("api/contact.php", {
+        method: "POST",
+        body: new FormData(contactForm),
+      });
+      const data = await res.json().catch(() => null);
+      if (res.ok && data && data.ok) {
+        contactForm.reset();
+        setStatus("پیام شما با موفقیت ثبت شد؛ به‌زودی با شما در تماس خواهم بود. 🙏", "ok");
+      } else if (res.status === 429) {
+        setStatus("تعداد درخواست‌ها زیاد است؛ لطفاً کمی بعد دوباره تلاش کنید.", "err");
+      } else if (res.status === 503 || (data && data.error === "unavailable")) {
+        setStatus("ارسال پیام موقتاً در دسترس نیست؛ لطفاً از راه‌های ارتباطی کنار فرم استفاده کنید.", "err");
+      } else if (!data) {
+        setStatus("ارسال پیام فقط روی دامنهٔ اصلی mahmoodzarif.com فعال است؛ لطفاً از راه‌های ارتباطی کنار فرم استفاده کنید.", "err");
+      } else {
+        setStatus("ارسال ناموفق بود؛ لطفاً دوباره تلاش کنید.", "err");
+      }
+    } catch (err) {
+      setStatus("ارسال پیام فقط روی دامنهٔ اصلی mahmoodzarif.com فعال است؛ لطفاً از راه‌های ارتباطی کنار فرم استفاده کنید.", "err");
+    } finally {
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = btnHtml;
+      }
+    }
   });
 }
 

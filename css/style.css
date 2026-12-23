@@ -1250,6 +1250,31 @@ em {
 
 .form-field { margin-bottom: 1.3rem; }
 
+/* honeypot — پنهان از کاربر، فقط ربات‌ها پرش را پر می‌کنند */
+.hp-field {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  clip: rect(0 0 0 0);
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* وضعیت ارسال فرم */
+.form-status {
+  display: none;
+  margin-top: 0.9rem;
+  font-size: 0.95rem;
+  line-height: 1.9;
+}
+.form-status:not(:empty) { display: block; }
+.form-status.ok { color: #1f7a3d; }
+.form-status.err { color: #b3261e; }
+
 .form-field label {
   display: flex;
   align-items: center;
