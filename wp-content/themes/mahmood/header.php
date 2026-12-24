@@ -17,7 +17,7 @@
   <header class="site-header" id="top">
     <div class="container header-inner">
       <a href="<?php echo esc_url(home_url('/')); ?>" class="brand">
-        <img class="brand-logo" src="<?php echo esc_url(MZ_URI); ?>/assets/img/logo.png" alt="محمود ظریف — استراتژیست بازارهای مالی">
+        <img class="brand-logo" src="<?php echo esc_url(MZ_URI); ?>/assets/img/logo.png" alt="استاد محمود ظریف — استراتژیست بازارهای مالی">
       </a>
 
       <nav class="main-nav" aria-label="منوی اصلی">

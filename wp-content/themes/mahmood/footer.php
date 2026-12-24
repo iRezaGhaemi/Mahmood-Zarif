@@ -20,7 +20,7 @@
     <div class="container">
       <div class="footer-top">
         <div class="footer-brand">
-          <img class="footer-logo" src="<?php echo esc_url(MZ_URI); ?>/assets/img/logo.png" alt="محمود ظریف">
+          <img class="footer-logo" src="<?php echo esc_url(MZ_URI); ?>/assets/img/logo.png" alt="استاد محمود ظریف">
         </div>
 
         <nav class="footer-nav" aria-label="منوی فوتر">
@@ -47,7 +47,7 @@
       </p>
 
       <div class="footer-bottom">
-        <p>© <span id="year">۱۴۰۴</span> محمود ظریف — تمام حقوق محفوظ است.</p>
+        <p>© <span id="year">۱۴۰۴</span> استاد محمود ظریف — تمام حقوق محفوظ است.</p>
         <a href="#top" class="back-top"><i class="fa-solid fa-arrow-up"></i> بازگشت به بالا</a>
       </div>
     </div>

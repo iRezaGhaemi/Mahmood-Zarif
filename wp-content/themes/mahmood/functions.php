@@ -20,6 +20,11 @@ function mahmood_setup() {
 }
 add_action('after_setup_theme', 'mahmood_setup');
 
+/* نام برند: در همهٔ خروجی‌ها، تیترها و <title> صفحات */
+add_filter('pre_option_blogname', function () {
+    return 'استاد محمود ظریف';
+});
+
 /* ---------- خروجی استایل و اسکریپت‌ها ---------- */
 function mahmood_assets() {
     wp_enqueue_style('mahmood-style', get_stylesheet_uri(), array(), MZ_VERSION);
@@ -39,14 +44,14 @@ add_action('wp_enqueue_scripts', 'mahmood_assets');
 
 /* ---------- متادیتای SEO (توضیح، Open Graph، JSON-LD) ---------- */
 function mahmood_head_meta() {
-    $desc = 'محمود ظریف؛ استراتژیست و متخصص بازارهای مالی با ۱۲ سال فعالیت در فارکس و تخصص ویژه در طلا (XAU/USD). دوره‌های آموزشی فارکس، معامله‌گری طلا و منتورشیپ خصوصی.';
-    $og_title = 'محمود ظریف | استراتژیست بازارهای مالی';
+    $desc = 'استاد محمود ظریف؛ استراتژیست و متخصص بازارهای مالی با ۱۲ سال فعالیت در فارکس و تخصص ویژه در طلا (XAU/USD). دوره‌های آموزشی فارکس، معامله‌گری طلا و منتورشیپ خصوصی.';
+    $og_title = 'استاد محمود ظریف | استراتژیست بازارهای مالی';
     $og_desc = '۱۲ سال فعالیت در فارکس | متخصص طلا | دوره‌های آموزشی معامله‌گری';
     $og_image = MZ_URI . '/assets/img/mahmood-portrait.jpg';
     ?>
   <meta name="description" content="<?php echo esc_attr($desc); ?>">
-  <meta name="author" content="محمود ظریف">
-  <meta name="keywords" content="محمود ظریف, بازارهای مالی, فارکس, طلا, XAU/USD, استراتژیست, دوره فارکس, دوره طلا, آموزش معامله‌گری">
+  <meta name="author" content="استاد محمود ظریف">
+  <meta name="keywords" content="استاد محمود ظریف, بازارهای مالی, فارکس, طلا, XAU/USD, استراتژیست, دوره فارکس, دوره طلا, آموزش معامله‌گری">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="fa_IR">
   <meta property="og:title" content="<?php echo esc_attr($og_title); ?>">
@@ -57,7 +62,7 @@ function mahmood_head_meta() {
   {
     "@context": "https://schema.org",
     "@type": "Person",
-    "name": "محمود ظریف",
+    "name": "استاد محمود ظریف",
     "jobTitle": "استراتژیست و متخصص بازارهای مالی",
     "knowsAbout": ["فارکس", "معاملات طلا", "XAU/USD", "تحلیل بازارهای مالی", "مدیریت ریسک"],
     "description": "۱۲ سال فعالیت حرفه‌ای در بازارهای مالی فارکس، تخصص ویژه در معاملات طلا و برگزاری دوره‌های آموزشی معامله‌گری."

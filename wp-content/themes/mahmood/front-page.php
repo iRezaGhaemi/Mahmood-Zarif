@@ -21,7 +21,7 @@ get_header();
         <div class="hero-content reveal">
           <p class="eyebrow"><span class="eyebrow-line"></span> استراتژی • معامله‌گری • آموزش</p>
 
-          <h1>محمود <em>ظریف</em></h1>
+          <h1>استاد محمود <em>ظریف</em></h1>
           <h2 class="hero-subtitle">استراتژیست و متخصص بازارهای مالی</h2>
 
           <p class="hero-lead">
@@ -103,8 +103,8 @@ get_header();
           <div class="about-portrait reveal" aria-hidden="true">
             <div class="portrait-frame">
               <img class="portrait-photo" src="<?php echo MZ_URI; ?>/assets/img/mahmood-portrait.jpg"
-                   alt="محمود ظریف — استراتژیست و متخصص بازارهای مالی" loading="lazy">
-              <span class="portrait-cap">محمود ظریف — استراتژیست بازارهای مالی</span>
+                   alt="استاد محمود ظریف — استراتژیست و متخصص بازارهای مالی" loading="lazy">
+              <span class="portrait-cap">استاد محمود ظریف — استراتژیست بازارهای مالی</span>
             </div>
             <div class="portrait-badge">
               <i class="fa-solid fa-award"></i>
@@ -114,7 +114,7 @@ get_header();
 
           <div class="about-text reveal">
             <p>
-              من محمود ظریف هستم؛ استراتژیست و متخصص بازارهای مالی. فعالیت حرفه‌ای‌ام را
+              من استاد محمود ظریف هستم؛ استراتژیست و متخصص بازارهای مالی. فعالیت حرفه‌ای‌ام را
               سال‌ها پیش در بازار فارکس آغاز کردم و در این مسیر بازارهای مختلفی را از نزدیک
               تجربه کردم؛ اما <strong>طلا</strong> جایگاه ویژه‌ای برای من دارد.
             </p>
@@ -288,7 +288,7 @@ get_header();
               <span class="course-level">خصوصی</span>
             </div>
             <h3 class="course-title">منتورشیپ خصوصی</h3>
-            <p class="course-desc">منتورشیپ فردی با محمود ظریف؛ طراحی سیستم معاملاتی شخصی خودت، قدم‌به‌قدم.</p>
+            <p class="course-desc">منتورشیپ فردی با استاد محمود ظریف؛ طراحی سیستم معاملاتی شخصی خودت، قدم‌به‌قدم.</p>
 
             <div class="course-price">
               <span class="price-value">۳۹٬۹۰۰٬۰۰۰</span>
@@ -323,7 +323,7 @@ get_header();
           در بازار طلا، <em>انضباط</em> از پیش‌بینی مهم‌تر است؛
           اول یاد بگیر سرمایه‌ات را نگه داری، بعد یاد بگیر چطور رشدش بدهی.
         </blockquote>
-        <cite>— محمود ظریف</cite>
+        <cite>— استاد محمود ظریف</cite>
       </div>
     </section>
 
@@ -485,31 +485,65 @@ get_header();
           </p>
         </header>
 
-        <div class="ig-grid reveal">
-          <a class="ig-post" href="https://www.instagram.com/mahmoodzarif/" target="_blank" rel="noopener" aria-label="مشاهده پست در اینستاگرام">
-            <img src="<?php echo MZ_URI; ?>/assets/img/mahmood-portrait.jpg" alt="محمود ظریف در اینستاگرام" loading="lazy">
-            <span class="ig-overlay"><i class="fa-brands fa-instagram"></i></span>
-          </a>
-          <a class="ig-post" href="https://www.instagram.com/mahmoodzarif/" target="_blank" rel="noopener" aria-label="مشاهده پست در اینستاگرام">
-            <img src="<?php echo MZ_URI; ?>/assets/img/hero-mahmood.jpg" alt="تحلیل بازار در اینستاگرام" loading="lazy">
-            <span class="ig-overlay"><i class="fa-brands fa-instagram"></i></span>
-          </a>
-          <a class="ig-post" href="https://www.instagram.com/mahmoodzarif/" target="_blank" rel="noopener" aria-label="مشاهده پست در اینستاگرام">
-            <img src="<?php echo MZ_URI; ?>/assets/img/course-gold.jpg" alt="محتوای دورهٔ طلا در اینستاگرام" loading="lazy">
-            <span class="ig-overlay"><i class="fa-brands fa-instagram"></i></span>
-          </a>
-          <a class="ig-post" href="https://www.instagram.com/mahmoodzarif/" target="_blank" rel="noopener" aria-label="مشاهده پست در اینستاگرام">
-            <img src="<?php echo MZ_URI; ?>/assets/img/student-1.jpg" alt="دانش‌آموختگان دوره در اینستاگرام" loading="lazy">
-            <span class="ig-overlay"><i class="fa-brands fa-instagram"></i></span>
-          </a>
-          <a class="ig-post" href="https://www.instagram.com/mahmoodzarif/" target="_blank" rel="noopener" aria-label="مشاهده پست در اینستاگرام">
-            <img src="<?php echo MZ_URI; ?>/assets/img/course-basics.jpg" alt="محتوای دورهٔ فارکس در اینستاگرام" loading="lazy">
-            <span class="ig-overlay"><i class="fa-brands fa-instagram"></i></span>
-          </a>
-          <a class="ig-post" href="https://www.instagram.com/mahmoodzarif/" target="_blank" rel="noopener" aria-label="مشاهده پست در اینستاگرام">
-            <img src="<?php echo MZ_URI; ?>/assets/img/student-3.jpg" alt="نظر دانشجویان در اینستاگرام" loading="lazy">
-            <span class="ig-overlay"><i class="fa-brands fa-instagram"></i></span>
-          </a>
+        <div class="ig-stage reveal">
+          <div class="ig-phone" aria-hidden="true">
+            <span class="ig-phone-notch"></span>
+            <div class="ig-phone-screen">
+              <div class="igp-status">
+                <span>۹:۴۱</span>
+                <span><i class="fa-solid fa-signal"></i><i class="fa-solid fa-wifi"></i><i class="fa-solid fa-battery-full"></i></span>
+              </div>
+              <div class="igp-head">
+                <i class="fa-solid fa-chevron-right"></i>
+                <span>@mahmoodzarif</span>
+                <i class="fa-solid fa-ellipsis"></i>
+              </div>
+              <div class="igp-profile">
+                <img class="igp-avatar" src="<?php echo MZ_URI; ?>/assets/img/logo.png" alt="">
+                <div class="igp-stats">
+                  <div><b>۲۴</b><span>پست</span></div>
+                  <div><b>۱۰۰۰+</b><span>دنبال‌کننده</span></div>
+                  <div><b>۱۸۰</b><span>دنبال‌شونده</span></div>
+                </div>
+              </div>
+              <div class="igp-bio">
+                <strong>استاد محمود ظریف</strong>
+                <span>استراتژیست و متخصص بازارهای مالی</span>
+                <span>فارکس • XAU/USD • دوره‌های آموزشی</span>
+                <em>mahmoodzarif.com</em>
+              </div>
+              <div class="igp-actions">
+                <span class="igp-follow">دنبال کردن</span>
+                <span class="igp-msg">پیام</span>
+              </div>
+              <div class="igp-highlights">
+                <span><i class="fa-solid fa-graduation-cap"></i><small>دوره‌ها</small></span>
+                <span><i class="fa-solid fa-coins"></i><small>طلا</small></span>
+                <span><i class="fa-solid fa-chart-line"></i><small>تحلیل</small></span>
+                <span><i class="fa-solid fa-star"></i><small>نکات</small></span>
+              </div>
+              <div class="igp-tabs">
+                <i class="fa-solid fa-table-cells"></i>
+                <i class="fa-solid fa-clapperboard"></i>
+                <i class="fa-solid fa-tag"></i>
+              </div>
+              <div class="igp-grid">
+                <img src="<?php echo MZ_URI; ?>/assets/img/mahmood-portrait.jpg" alt="">
+                <img src="<?php echo MZ_URI; ?>/assets/img/hero-mahmood.jpg" alt="">
+                <img src="<?php echo MZ_URI; ?>/assets/img/course-gold.jpg" alt="">
+                <img src="<?php echo MZ_URI; ?>/assets/img/student-1.jpg" alt="">
+                <img src="<?php echo MZ_URI; ?>/assets/img/course-basics.jpg" alt="">
+                <img src="<?php echo MZ_URI; ?>/assets/img/student-3.jpg" alt="">
+              </div>
+              <div class="igp-nav">
+                <i class="fa-solid fa-house"></i>
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <i class="fa-solid fa-clapperboard"></i>
+                <i class="fa-solid fa-bag-shopping"></i>
+                <span class="igp-me"></span>
+              </div>
+            </div>
+          </div>
         </div>
 
         <div class="ig-follow reveal">

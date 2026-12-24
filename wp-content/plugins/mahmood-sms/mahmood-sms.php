@@ -28,7 +28,7 @@ function mz_sms_defaults() {
         'notify_admin' => '1',                             // ارسال اعلان پیام جدید فرم تماس
         'auto_reply'   => '1',                             // ارسال پاسخ خودکار به فرستنده
         'tpl_admin'    => "پیام جدید فرم تماس\nنام: {name}\nتلفن: {phone}\nموضوع: {interest}\nمتن: {message}",
-        'tpl_reply'    => "{name} عزیز، پیامتان دریافت شد و به‌زودی با شما تماس می‌گیرم. — محمود ظریف",
+        'tpl_reply'    => "{name} عزیز، پیامتان دریافت شد و به‌زودی با شما تماس می‌گیرم. — استاد محمود ظریف",
     );
 }
 
@@ -503,7 +503,7 @@ add_action('admin_post_mz_sms_test', function () {
     if ($norm === '') {
         $result = array('ok' => 0, 'msg' => 'شمارهٔ مقصد معتبر نیست (مثال: 09121234567).');
     } else {
-        $sent = mz_sms_send($norm, 'پیامک تست از سایت محمود ظریف — اتصال وب‌سرویس مانوچ ✔');
+        $sent = mz_sms_send($norm, 'پیامک تست از سایت استاد محمود ظریف — اتصال وب‌سرویس مانوچ ✔');
         if (is_wp_error($sent)) {
             $result = array('ok' => 0, 'msg' => $sent->get_error_message());
         } else {

@@ -44,7 +44,7 @@ FTP_SYNC = ROOT / "tools" / "ftp-sync.py"
 SITE_SLUG = "mahmood"
 ADMIN_USER = "mahmood"
 ADMIN_EMAIL = "admin@mahmoodzarif.com"
-BLOG_TITLE = "محمود ظریف"
+BLOG_TITLE = "استاد محمود ظریف"
 BLOG_DESC = "استراتژیست و متخصص بازارهای مالی | فارکس و XAU/USD"
 COURSES = ("course-basics", "course-gold", "course-mentor")
 # WordPress locale for Persian (language packs ship as fa_IR, not fa)
@@ -229,7 +229,7 @@ def extract_course(file_name: str, slug: str) -> dict:
     if not m:
         die(f"<main> block not found in {file_name}")
     content = m.group(1).strip()
-    t = re.search(r"<title>(.*?)\s*\|\s*محمود ظریف</title>", html)
+    t = re.search(r"<title>(.*?)\s*\|\s*استاد محمود ظریف</title>", html)
     title = t.group(1).strip() if t else slug
     # links back to the (soon removed) static home -> site root
     content = content.replace('href="index.html#', 'href="/#')
