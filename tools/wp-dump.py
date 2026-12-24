@@ -100,7 +100,7 @@ def main() -> None:
     )
     log(f"payload ready: runner {runner_name}, viewer {viewer}")
 
-    run_ftp(["push", "--source", str(payload), "--only", runner_name], "push")
+    push_out = run_ftp(["push", "--source", str(payload), "--only", runner_name], "push")
 
     # --- verify the runner actually landed at the FTP web root ---
     _fs_spec = importlib.util.spec_from_file_location(
@@ -108,18 +108,37 @@ def main() -> None:
     )
     fs = importlib.util.module_from_spec(_fs_spec)
     _fs_spec.loader.exec_module(fs)
-    ftp = fs.conn.require()
-    ftp.cwd(fs.conn.root)
+
+    def root_names() -> list[str]:
+        ftp = fs.conn.require()
+        ftp.cwd(fs.conn.root)
+        return [n.rstrip("/").rsplit("/", 1)[-1] for n in ftp.nlst()]
+
     try:
-        root_names = [n.rstrip("/").rsplit("/", 1)[-1] for n in ftp.nlst()]
+        names = root_names()
     except Exception as e:  # noqa: BLE001
         die(f"root nlst failed: {e}")
-    mz_names = sorted(n for n in root_names if n.startswith("mz-"))
+    mz_names = sorted(n for n in names if n.startswith("mz-"))
     log(f"ftp root={fs.conn.root!r} mz-* files: {mz_names}")
-    if runner_name not in root_names:
-        die(f"push did not land: {runner_name} missing at ftp root "
-            f"(root={fs.conn.root}, mz-*={mz_names})")
-    log("runner present at ftp root")
+    if runner_name not in names:
+        log("runner missing after normal push — retrying with --force")
+        push_out2 = run_ftp(
+            ["push", "--source", str(payload), "--only", runner_name, "--force"],
+            "push-force",
+        )
+        try:
+            names = root_names()
+        except Exception as e:  # noqa: BLE001
+            die(f"root nlst failed after force: {e}")
+        if runner_name not in names:
+            tail1 = " | ".join(push_out.strip().splitlines()[-3:])
+            tail2 = " | ".join(push_out2.strip().splitlines()[-3:])
+            die(f"push did not land even with force: {runner_name} missing "
+                f"(root={fs.conn.root}, mz-*={sorted(n for n in names if n.startswith('mz-'))}) "
+                f"|| normal: {tail1} || force: {tail2}")
+        log("force push landed the runner")
+    else:
+        log("runner present at ftp root")
 
     base = probe_base()
     status, body = http_get(
