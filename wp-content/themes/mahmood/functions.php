@@ -208,11 +208,13 @@ function mz_info_fields() {
     );
 }
 
-/* پیش‌فرض‌ها برای خروجی عادی سایت: get_theme_mod فقط داخل سفارشی‌سازِ باز
-   پیش‌فرض add_setting را می‌بیند؛ این فیلترها همان مقادیر را در همهٔ صفحات تضمین می‌کنند. */
+/* پیش‌فرض‌ها برای خروجی عادی سایت: get_theme_mod مقادیر add_setting را
+   (که مال سفارشی‌ساز است) برنمی‌گرداند و فیلتر theme_mod_{$name} را روی
+   پیش‌فرضِ false اعمال می‌کند — اینجا وقتی مقداری ذخیره نشده، مقدیر
+   پیش‌فرضِ خودمان را می‌گذاریم و مقدار موجود را دست نمی‌زنیم. */
 foreach (mz_info_fields() as $mz_id => $mz_f) {
-    add_filter("default_theme_mod_{$mz_id}", function () use ($mz_f) {
-        return $mz_f[2];
+    add_filter("theme_mod_{$mz_id}", function ($value) use ($mz_f) {
+        return ($value === false || $value === '' || $value === null) ? $mz_f[2] : $value;
     });
 }
 
