@@ -196,13 +196,8 @@ function mahmood_register_routes() {
 add_action('rest_api_init', 'mahmood_register_routes');
 
 /* ---------- Customizer: اطلاعات تماس و متن هیرو ---------- */
-function mahmood_customize($wp_customize) {
-    $wp_customize->add_section('mz_info', array(
-        'title'    => 'اطلاعات تماس و هدر سایت',
-        'priority' => 30,
-    ));
-
-    $fields = array(
+function mz_info_fields() {
+    return array(
         'mz_telegram_url'    => array('لینک تلگرام', 'url', 'https://t.me/mahmoodzarif'),
         'mz_telegram_handle' => array('آیدی تلگرام', 'text', '@mahmoodzarif'),
         'mz_instagram_url'   => array('لینک اینستاگرام', 'url', 'https://www.instagram.com/mahmoodzarif/'),
@@ -211,6 +206,23 @@ function mahmood_customize($wp_customize) {
         'mz_hero_lead'       => array('متن معرفی هیرو (HTML مجاز)', 'textarea',
             'با <strong>۱۲ سال فعالیت مستمر</strong> در بازار فارکس، تخصص اصلی من معاملهٔ <strong>طلا (XAU/USD)</strong> است؛ جایی که تجربه، انضباط و مدیریت ریسک به هم می‌رسند. حالا این تجربه را در قالب <strong>دوره‌های آموزشی</strong> در اختیار شما می‌گذارم.'),
     );
+}
+
+/* پیش‌فرض‌ها برای خروجی عادی سایت: get_theme_mod فقط داخل سفارشی‌سازِ باز
+   پیش‌فرض add_setting را می‌بیند؛ این فیلترها همان مقادیر را در همهٔ صفحات تضمین می‌کنند. */
+foreach (mz_info_fields() as $mz_id => $mz_f) {
+    add_filter("default_theme_mod_{$mz_id}", function () use ($mz_f) {
+        return $mz_f[2];
+    });
+}
+
+function mahmood_customize($wp_customize) {
+    $wp_customize->add_section('mz_info', array(
+        'title'    => 'اطلاعات تماس و هدر سایت',
+        'priority' => 30,
+    ));
+
+    $fields = mz_info_fields();
 
     $sanitizers = array(
         'url'     => 'esc_url_raw',
