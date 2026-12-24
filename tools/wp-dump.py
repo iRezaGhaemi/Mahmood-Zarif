@@ -92,16 +92,34 @@ def main() -> None:
     payload.mkdir()
 
     token = secrets.token_urlsafe(16)
-    script_name = f"mz-dump-{token}.php"
-    viewer = f"mz-dump-{token}.php"  # same token namespace, distinct role
-    # runner itself: mz-run-{token}.php; viewer: mz-dump-{token}.php
-    runner_name = f"mz-run-{token}.php"
+    # runner keeps the name proven by earlier successful runs (mz-dump-*)
+    runner_name = f"mz-dump-{token}.php"
+    viewer = f"mz-view-{token}.php"
     (payload / runner_name).write_text(
         dump_source(token, viewer), encoding="utf-8"
     )
     log(f"payload ready: runner {runner_name}, viewer {viewer}")
 
     run_ftp(["push", "--source", str(payload), "--only", runner_name], "push")
+
+    # --- verify the runner actually landed at the FTP web root ---
+    _fs_spec = importlib.util.spec_from_file_location(
+        "fs", str(Path(__file__).with_name("ftp-sync.py"))
+    )
+    fs = importlib.util.module_from_spec(_fs_spec)
+    _fs_spec.loader.exec_module(fs)
+    ftp = fs.conn.require()
+    ftp.cwd(fs.conn.root)
+    try:
+        root_names = [n.rstrip("/").rsplit("/", 1)[-1] for n in ftp.nlst()]
+    except Exception as e:  # noqa: BLE001
+        die(f"root nlst failed: {e}")
+    mz_names = sorted(n for n in root_names if n.startswith("mz-"))
+    log(f"ftp root={fs.conn.root!r} mz-* files: {mz_names}")
+    if runner_name not in root_names:
+        die(f"push did not land: {runner_name} missing at ftp root "
+            f"(root={fs.conn.root}, mz-*={mz_names})")
+    log("runner present at ftp root")
 
     base = probe_base()
     status, body = http_get(
