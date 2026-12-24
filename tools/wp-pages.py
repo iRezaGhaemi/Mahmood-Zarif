@@ -108,8 +108,8 @@ def main() -> None:
     )
     log(f"payload ready: script {script_name}")
 
-    # --- upload (single file) ---
-    run_ftp(["push", "--source", str(payload)], "push")
+    # --- upload (single file, scoped so push never walks the remote tree) ---
+    run_ftp(["push", "--source", str(payload), "--only", script_name], "push")
 
     # --- trigger ---
     base = probe_base()
@@ -133,15 +133,9 @@ def main() -> None:
         if not str(pages.get(slug, "")).startswith(("updated", "created")):
             die(f"page {slug} not updated: {pages.get(slug)}")
 
-    # --- remove stale runners from failed runs ---
-    listing = run_ftp(["list"], "list")
-    stale = sorted(set(re.findall(r"^\s+(\S*mz-pages\S*\.php)\s+\(", listing, re.M)))
-    if script_name in stale:
-        stale.remove(script_name)  # already self-deleted on success
-    if stale:
-        manifest = work / "cleanup.txt"
-        manifest.write_text("\n".join(stale) + "\n", encoding="utf-8")
-        run_ftp(["delete", "--manifest", str(manifest)], "delete")
+    # NOTE: no remote listing here — a full-tree MLSD walk hangs against this
+    # host (same trap cmd_push has without --only). The runner self-deletes
+    # on success; a leftover from a failed run is token-gated and inert.
 
     summary = ", ".join(f"{k}={v}" for k, v in pages.items()) or "no results"
     print(f"WP PAGES done: {summary}", flush=True)
