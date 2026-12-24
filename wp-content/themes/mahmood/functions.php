@@ -20,6 +20,15 @@ function mahmood_setup() {
 }
 add_action('after_setup_theme', 'mahmood_setup');
 
+/* تیتر صفحهٔ اصلی — دقیقاً مانند سایت استاتیک تأییدشده
+   (Yoast خودش قالب دیگری می‌سازد؛ فقط صفحهٔ اصلی را بازنویسی می‌کنیم) */
+add_filter('pre_get_document_title', function ($title) {
+    if (is_front_page()) {
+        return 'استاد محمود ظریف | استراتژیست بازارهای مالی و دوره‌های تخصصی فارکس و طلا';
+    }
+    return $title;
+}, 999);
+
 /* نام برند: در همهٔ خروجی‌ها، تیترها و <title> صفحات */
 add_filter('pre_option_blogname', function () {
     return 'استاد محمود ظریف';
@@ -27,14 +36,16 @@ add_filter('pre_option_blogname', function () {
 
 /* ---------- خروجی استایل و اسکریپت‌ها ---------- */
 function mahmood_assets() {
-    wp_enqueue_style('mahmood-style', get_stylesheet_uri(), array(), MZ_VERSION);
+    wp_enqueue_style('mahmood-style', get_stylesheet_uri(), array(),
+        (int) @filemtime(get_stylesheet_directory() . '/style.css') ?: MZ_VERSION);
     wp_enqueue_style(
         'font-awesome',
         'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css',
         array(),
         '6.5.2'
     );
-    wp_enqueue_script('mahmood-main', MZ_URI . '/js/main.js', array(), MZ_VERSION, true);
+    wp_enqueue_script('mahmood-main', MZ_URI . '/js/main.js', array(),
+        (int) @filemtime(get_template_directory() . '/js/main.js') ?: MZ_VERSION, true);
     wp_localize_script('mahmood-main', 'MZ_CFG', array(
         'restUrl' => esc_url_raw(rest_url('mahmood/v1/contact')),
         'home'    => esc_url_raw(home_url('/')),
