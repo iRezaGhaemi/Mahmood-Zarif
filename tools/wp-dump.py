@@ -6,12 +6,14 @@ Dump the live homepage HTML + theme_mod values from mahmoodzarif.com
 A one-time tokened runner on the host:
   1. reads the six mz_* theme_mods (post-filter values)
   2. fetches the rendered homepage via server-side loopback
-  3. returns JSON {mods, home_status, home_html}
+  3. writes mz-dump-{token}.php — a viewer that prints the JSON once
+     and DELETES ITSELF on first read
   4. self-deletes
 
-This tool saves the HTML to .scratch/live-home.html and prints the mods.
-Same upload/trigger pattern as wp-pages; scoped --only push (never walk
-the remote tree — it hangs against this host).
+The tool triggers the runner and prints "WP DUMP done: file=..." so the
+operator can fetch the viewer URL directly. Same upload/trigger pattern
+as wp-pages; scoped --only push (never walk the remote tree — it hangs
+against this host).
 """
 from __future__ import annotations
 
@@ -43,10 +45,10 @@ MODS = [
 ]
 
 
-def dump_source(token: str) -> str:
+def dump_source(token: str, viewer: str) -> str:
     mods_js = ", ".join(f"'{m}'" for m in MODS)
     return f"""<?php
-// One-time homepage dumper — self-deletes after running.
+// One-time homepage dumper — writes a self-deleting viewer, then exits.
 if (!isset($_GET['t']) || !hash_equals('{token}', (string) $_GET['t'])) {{
     http_response_code(404);
     exit('not found');
@@ -65,7 +67,17 @@ if (is_wp_error($r)) {{
     $out['home_status'] = (string) wp_remote_retrieve_response_code($r);
     $out['home_html'] = wp_remote_retrieve_body($r);
 }}
-echo json_encode($out, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+$data = json_encode($out, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+$php = '<?php header("Content-Type: text/plain; charset=utf-8"); echo '
+     . var_export($data, true)
+     . '; @unlink(__FILE__);';
+file_put_contents(dirname(__FILE__) . '/{viewer}', $php);
+echo json_encode(array(
+    'ok' => true,
+    'file' => '{viewer}',
+    'status' => $out['home_status'],
+    'bytes' => strlen($out['home_html']),
+));
 @unlink(__FILE__);
 exit;
 """
@@ -81,39 +93,28 @@ def main() -> None:
 
     token = secrets.token_urlsafe(16)
     script_name = f"mz-dump-{token}.php"
-    (payload / script_name).write_text(dump_source(token), encoding="utf-8")
-    log(f"payload ready: script {script_name}")
+    viewer = f"mz-dump-{token}.php"  # same token namespace, distinct role
+    # runner itself: mz-run-{token}.php; viewer: mz-dump-{token}.php
+    runner_name = f"mz-run-{token}.php"
+    (payload / runner_name).write_text(
+        dump_source(token, viewer), encoding="utf-8"
+    )
+    log(f"payload ready: runner {runner_name}, viewer {viewer}")
 
-    run_ftp(["push", "--source", str(payload), "--only", script_name], "push")
+    run_ftp(["push", "--source", str(payload), "--only", runner_name], "push")
 
     base = probe_base()
     status, body = http_get(
-        f"{base}/{script_name}?t={token}", timeout=180, attempts=3
+        f"{base}/{runner_name}?t={token}", timeout=180, attempts=3
     )
     text = body.decode("utf-8", "replace")
-    log(f"dump response: HTTP {status}, {len(text)} bytes")
-    start, end = text.find("{"), text.rfind("}")
-    if start < 0 or end <= start:
+    log(f"runner response: HTTP {status} -> {text[:300]}")
+    if '"ok":true' not in text:
         snippet = re.sub(r"\s+", " ", text)[:400]
-        die(f"no JSON in dump response (HTTP {status}): {snippet}")
-    data = json.loads(text[start : end + 1])
+        die(f"runner did not confirm success (HTTP {status}): {snippet}")
 
-    mods = data.get("mods", {})
-    print("WP DUMP mods:", flush=True)
-    for k in MODS:
-        v = str(mods.get(k, ""))
-        shown = v if len(v) <= 90 else v[:87] + "..."
-        print(f"  {k} = {shown!r}", flush=True)
-
-    html = data.get("home_html", "")
-    if not html:
-        die(f"empty home_html: {data.get('home_status')}")
-    out_dir = ROOT / ".scratch"
-    out_dir.mkdir(exist_ok=True)
-    out_file = out_dir / "live-home.html"
-    out_file.write_text(html, encoding="utf-8")
-    print(f"WP DUMP done: home_status={data.get('home_status')} "
-          f"html={len(html)}B -> {out_file}", flush=True)
+    print(f"WP DUMP done: file={viewer} status-check-in-log", flush=True)
+    print(f"  fetch: {base}/{viewer}", flush=True)
 
 
 if __name__ == "__main__":
