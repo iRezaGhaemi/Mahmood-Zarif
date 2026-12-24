@@ -1065,6 +1065,7 @@ em {
   display: flex;
   flex-direction: column;
   font-size: 11px;
+  line-height: 1.45;
   color: #1c1a16;
 }
 
@@ -1111,7 +1112,7 @@ em {
   justify-content: space-around;
   text-align: center;
 }
-.igp-stats b { display: block; font-size: 13px; font-weight: 800; }
+.igp-stats b { display: block; font-size: 13px; font-weight: 800; direction: ltr; }
 .igp-stats span { font-size: 9.5px; color: #6b675f; }
 
 .igp-bio {
@@ -1126,6 +1127,9 @@ em {
 .igp-bio em {
   font-style: normal;
   font-size: 10px;
+  font-weight: 600;
+  background: none;
+  -webkit-text-fill-color: #1d5fbf;
   color: #1d5fbf;
   direction: ltr;
   text-align: right;
@@ -2086,7 +2090,16 @@ em {
   .steps { grid-template-columns: 1fr; }
 
   .videos-grid { grid-template-columns: 1fr; max-width: 300px; margin-inline: auto; }
-  .ig-phone { width: 258px; }
+  .ig-phone { width: 272px; }
+  .igp-avatar { width: 48px; height: 48px; }
+  .igp-status { padding-top: 6px; }
+  .igp-head { padding-block: 6px; }
+  .igp-profile { padding-block: 4px; }
+  .igp-actions { padding-block: 6px; }
+  .igp-highlights { padding-block: 4px; }
+  .igp-highlights i { width: 38px; height: 38px; font-size: 13px; }
+  .igp-tabs i { padding-block: 5px; }
+  .igp-nav { padding-block: 6px; }
 
   .course-top-grid { grid-template-columns: 1fr; gap: 1.6rem; padding: 2.2rem 0 2.6rem; }
   .course-top-banner { order: -1; }

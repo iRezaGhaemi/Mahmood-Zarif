@@ -499,7 +499,7 @@ get_header();
                 <i class="fa-solid fa-ellipsis"></i>
               </div>
               <div class="igp-profile">
-                <img class="igp-avatar" src="<?php echo MZ_URI; ?>/assets/img/logo.png" alt="">
+                <img class="igp-avatar" src="<?php echo MZ_URI; ?>/assets/img/mahmood-portrait.jpg" alt="">
                 <div class="igp-stats">
                   <div><b>۲۴</b><span>پست</span></div>
                   <div><b>۱۰۰۰+</b><span>دنبال‌کننده</span></div>
