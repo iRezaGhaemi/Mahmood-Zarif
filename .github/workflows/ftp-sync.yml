@@ -24,7 +24,7 @@ on:
       mode:
         description: "Sync mode"
         type: choice
-        options: [list, push, pull, wp-install, wp-plugins, wp-pages]
+        options: [list, push, pull, wp-install, wp-plugins, wp-pages, wp-dump]
         default: list
 
 permissions:
@@ -122,8 +122,23 @@ jobs:
           SUMMARY="$(grep -E '^(WP PAGES done|WP PAGES failed)' "$LOG" | tail -1)"
           if [ -n "$SUMMARY" ]; then echo "::notice::$SUMMARY"; fi
 
+      - name: Dump live homepage (manual)
+        if: steps.creds.outputs.ready == 'true' && steps.mode.outputs.mode == 'wp-dump'
+        env:
+          FTP_HOST: ${{ secrets.FTP_HOST }}
+          FTP_USER: ${{ secrets.FTP_USER }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          FTP_REMOTE_DIR: ${{ vars.FTP_REMOTE_DIR }}
+          FTP_TLS: ${{ vars.FTP_TLS }}
+        run: |
+          set -o pipefail
+          LOG="$RUNNER_TEMP/wp-dump.log"
+          python3 tools/wp-dump.py 2>&1 | tee "$LOG"
+          SUMMARY="$(grep -E '^(WP DUMP done|WP DUMP failed)' "$LOG" | tail -1)"
+          if [ -n "$SUMMARY" ]; then echo "::notice::$SUMMARY"; fi
+
       - name: Run FTP ${{ steps.mode.outputs.mode }}
-        if: steps.creds.outputs.ready == 'true' && steps.mode.outputs.mode != 'wp-install' && steps.mode.outputs.mode != 'wp-plugins' && steps.mode.outputs.mode != 'wp-pages'
+        if: steps.creds.outputs.ready == 'true' && steps.mode.outputs.mode != 'wp-install' && steps.mode.outputs.mode != 'wp-plugins' && steps.mode.outputs.mode != 'wp-pages' && steps.mode.outputs.mode != 'wp-dump'
         env:
           FTP_HOST: ${{ secrets.FTP_HOST }}
           FTP_USER: ${{ secrets.FTP_USER }}
@@ -148,9 +163,9 @@ jobs:
       - name: Report failure details
         if: failure()
         run: |
-          for LOG in "$RUNNER_TEMP/wp-install.log" "$RUNNER_TEMP/wp-plugins.log" "$RUNNER_TEMP/wp-pages.log" "$RUNNER_TEMP/ftp-sync.log"; do
+          for LOG in "$RUNNER_TEMP/wp-install.log" "$RUNNER_TEMP/wp-plugins.log" "$RUNNER_TEMP/wp-pages.log" "$RUNNER_TEMP/wp-dump.log" "$RUNNER_TEMP/ftp-sync.log"; do
             if [ -f "$LOG" ]; then
-              SUMMARY="$(grep -E '^(WP INSTALL failed|WP PLUGINS failed|WP PAGES failed|FAILED |Error|error:)' "$LOG" | tail -1)"
+              SUMMARY="$(grep -E '^(WP INSTALL failed|WP PLUGINS failed|WP PAGES failed|WP DUMP failed|FAILED |Error|error:)' "$LOG" | tail -1)"
               if [ -n "$SUMMARY" ]; then
                 echo "::error::$SUMMARY"
               else
